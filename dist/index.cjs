@@ -141,10 +141,11 @@ function delay(ms) {
 
 // src/errors.ts
 var TopicApiError = class extends Error {
-  constructor(statusCode, message, endpoint, cause) {
+  constructor(statusCode, message, endpoint, cause, code) {
     super(message);
     this.statusCode = statusCode;
     this.endpoint = endpoint;
+    this.code = code;
     this.name = "TopicApiError";
     if (cause !== void 0) {
       this.cause = cause;
@@ -316,13 +317,16 @@ async function apiFetch(baseUrl, path, auth, query) {
   }
   if (!response.ok) {
     let message = `HTTP ${response.status}`;
+    let code;
     try {
       const body = await response.json();
       if (body.message)
         message = body.message;
+      if (typeof body.code === "string")
+        code = body.code;
     } catch {
     }
-    throw new TopicApiError(response.status, message, path);
+    throw new TopicApiError(response.status, message, path, void 0, code);
   }
   try {
     return await response.json();
@@ -443,6 +447,31 @@ var SDKRankImpl = class {
       this._baseUrl,
       `/v1/embed/rank/${encodeURIComponent(entity)}/${encodeURIComponent(window2)}/${encodeURIComponent(atStr)}`,
       this._auth
+    );
+  }
+};
+var SDKVerseImpl = class {
+  constructor(_baseUrl, _auth) {
+    this._baseUrl = _baseUrl;
+    this._auth = _auth;
+  }
+  async listMyRemixes(verseUuid, query = {}) {
+    return apiFetch(
+      this._baseUrl,
+      `/v1/embed/verse/${encodeURIComponent(verseUuid)}/my-remixes`,
+      this._auth,
+      {
+        pageIndex: query.pageIndex,
+        pageSize: query.pageSize
+      }
+    );
+  }
+  async importByLink(verseUuid, link) {
+    return apiFetch(
+      this._baseUrl,
+      `/v1/embed/verse/${encodeURIComponent(verseUuid)}/import`,
+      this._auth,
+      { link }
     );
   }
 };
@@ -886,6 +915,7 @@ async function createTopicSDK(options = {}) {
   const topicImpl = new SDKTopicImpl(apiBaseUrl, auth);
   const activityImpl = new SDKActivityImpl(apiBaseUrl, auth);
   const rankImpl = new SDKRankImpl(apiBaseUrl, auth);
+  const verseImpl = new SDKVerseImpl(apiBaseUrl, auth);
   const navImpl = new SDKNavImpl(activeBridge, env.context);
   const uiImpl = new SDKUiImpl(activeBridge, env.context);
   const removeLinkInterceptor = installLinkInterceptor(navImpl);
@@ -901,6 +931,7 @@ async function createTopicSDK(options = {}) {
     topic: topicImpl,
     activity: activityImpl,
     rank: rankImpl,
+    verse: verseImpl,
     nav: navImpl,
     ui: uiImpl,
     events: eventsImpl,
