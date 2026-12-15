@@ -216,7 +216,7 @@ var BridgeClient = class {
         if (msg.ok) {
           pending.resolve(msg.result);
         } else {
-          pending.reject(new BridgeError("rejected", pending.method, msg.id));
+          pending.reject(new BridgeError("rejected", pending.method, msg.id, msg.error));
         }
       }
     };

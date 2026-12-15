@@ -104,7 +104,7 @@ description: >-
 ## 5. 导航（唯一漏斗：nav.internal）
 
 - `sdk.nav.internal(route, query?)`：跳产品内页，`route` 必须在 AllowedRoute 白名单内（见 cheatsheet）。**这是唯一的跳转/写意图漏斗**——没有 `sdk.guest.openApp`，唤起 App 由宿主承载（手机浏览器宿主自动唤起 App；原生 App 内站内跳；桌面站内跳）。
-- **参数契约**：自指路由（`/topic` `/tag` `/activity`）省略参数时 SDK 自动从当前页 URL 填；per-item 路由（`/oc` `/user` `/collection/interaction`）必须传 `uuid`（来自被点卡片）。**漏传/传错会被 SDK 拦下（构建期类型 + 运行期 throw），不会静默白屏**——详见 cheatsheet 参数表。
+- **参数契约**：自指路由（`/topic` `/tag` `/activity`）省略参数时 SDK 自动从当前页 URL 填；per-item 路由（`/oc` `/user` `/collection/interaction` `/verse`）必须传 `uuid`（来自被点卡片）。**漏传/传错会被 SDK 拦下（构建期类型 + 运行期 throw），不会静默白屏**——详见 cheatsheet 参数表。
   > **caveat**：「拦下不静默白屏」**仅对你显式调用 `sdk.nav.internal(...)` 成立**。如果你写的是原生 `<a href="...">`，SDK 的链接拦截器会接管它并 per-item 调 `nav.internal`，但调用挂了 `.catch(() => {})`——缺 `uuid` 抛的错会被**静默吞掉**（不抛、无提示）。所以 per-item 跳转（作品/角色/用户详情）**务必显式写 `sdk.nav.internal('/oc', { uuid })`**，不要依赖原生 `<a>` 自动拦截来传 per-item 参数。
 - `sdk.nav.external(url)`：外跳（embedded 走 bridge；guest 走 `window.open`）。
 - **跳到另一个话题活动空间**：`/tag` `/topic` 是自指路由，显式传 `hashtag` 即覆盖当前话题，直接 `sdk.nav.internal('/tag', { hashtag: 'xxx' })` 跳别的话题——目标 hashtag 从哪来（写死 / 页面自己的数据源）由你决定，SDK 不提供"相关话题列表"。

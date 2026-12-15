@@ -9,6 +9,7 @@ const host = {
     const reply = (body) => setTimeout(() => listeners.forEach((fn) => fn({ source: host, data: { v: 2, id: req.id, ...body } })), 0);
     if (req.method === "hello") reply({ ok: true, result: { client: "ios", appVersion: "9.9.9", features: [] } });
     else if (req.method === "getEmbedToken") reply({ ok: true, result: { embedToken: "embed-token-for-test", expiresAt: Date.now() + 864e5 } });
+    else if (req.method === "nav.internal" && req.params.query?.uuid === "old-host") reply({ ok: false, error: { code: "route-not-allowed", message: "not in whitelist" } });
     else if (req.method === "nav.internal") { navs.push(req.params); reply({ ok: true, result: null }); }
     else reply({ ok: false, error: { code: "unsupported", message: req.method } });
   },
@@ -62,4 +63,6 @@ test("去种子 verse 捏同款：nav.internal('/verse') 把 uuid 交给宿主�
   await sdk.nav.internal("/verse", { uuid: "seed-uuid" });
   assert.deepEqual(navs.at(-1), { route: "/verse", query: { uuid: "seed-uuid" } });
   await assert.rejects(sdk.nav.internal("/verse", {}), /缺少必需参数 'uuid'/);
+  // 宿主拒绝（旧版 App 没放行 /verse）：BridgeError 的 cause 带宿主给的原因
+  await assert.rejects(sdk.nav.internal("/verse", { uuid: "old-host" }), (e) => e.name === "BridgeError" && e.code === "rejected" && e.cause?.code === "route-not-allowed");
 });

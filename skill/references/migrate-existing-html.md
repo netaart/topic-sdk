@@ -433,7 +433,7 @@ function navigate(view: string) { currentView = view; renderView(); }
 |---|---|
 | §3 | 验证 SDK 初始化：三态降级、`tokenTimeout`、`onAuthLost` 降级匿名 |
 | §4 | 验证数据渲染：`getDetail`/`listStories` 成功，可空字段均判空 |
-| §5 | 验证导航：所有 `nav.internal` 的 route 在白名单内、per-item 路由（/oc /user /collection/interaction）传了 `uuid`（自指路由 /topic /tag /activity 可省，SDK 自动填）；写意图统一走 `nav.internal` |
+| §5 | 验证导航：所有 `nav.internal` 的 route 在白名单内、per-item 路由（/oc /user /collection/interaction /verse）传了 `uuid`（自指路由 /topic /tag /activity 可省，SDK 自动填）；写意图统一走 `nav.internal` |
 | §6 | 三上下文自测（iOS 真机 / Android 真机 / Web 内嵌 + 游客裸链），逐项过 references/compliance.md F 段 |
 | §7 | `pnpm deploy:dry` 干跑预检通过，然后 `pnpm deploy:dev` 发草稿，在 app 开发者菜单选版本真机调试；调试满意后把项目源码**交付内部团队发布**（创作者只能 dev，永不能 prod） |
 | §8 | 逐项过 references/compliance.md A-G 所有红线，任一不过不交付 |
