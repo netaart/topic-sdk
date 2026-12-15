@@ -285,6 +285,53 @@ interface SDKRank {
      */
     get(entity: RankEntity, window: RankWindow, at: number | "latest"): Promise<Leaderboard<StoryCard | CreatorCard | CharacterCard>>;
 }
+/** 一份从种子 verse 捏出来的作品里、种子登记过的变量（GET /v1/embed/verse/{uuid}/my-remixes 列表项 / import 返回）。 */
+interface VerseRemixItem {
+    /** 作品 uuid，可用于 nav.internal('/collection/interaction', { uuid }) 跳回作品 */
+    collectionUuid: string;
+    title: string | null;
+    coverUrl: string | null;
+    /** 作品快照更新时间，UTC ms */
+    updatedAt: number;
+    /**
+     * 变量名 → 值，只含种子登记时指定的变量；作品没填的变量不出现。
+     * 值原样来自作品（字符串、角色对象、图片 URL 等），服务端不校验，页面自己校验后再用。
+     */
+    assigns: Record<string, unknown>;
+}
+interface VerseRemixList {
+    verseUuid: string;
+    /** 只统计最近几天发布的作品，当前为 7 */
+    windowDays: number;
+    total: number;
+    /** 候选作品撞到上限时为 true，total 可能少于真实数量 */
+    truncated: boolean;
+    pageIndex: number;
+    pageSize: number;
+    hasNext: boolean;
+    list: VerseRemixItem[];
+}
+interface SDKVerse {
+    /**
+     * GET /v1/embed/verse/{verseUuid}/my-remixes
+     * 当前用户最近 windowDays 天公开发布（审核通过）的、源于该种子 verse 的作品，新的在前。
+     * - 未登录：返回空列表（total 0），不抛错。
+     * - 种子未在后台登记 / 不可用：抛 TopicApiError（statusCode 404，code 'NOT_FOUND'）。
+     * pageSize 1–50，默认 20。
+     */
+    listMyRemixes(verseUuid: string, query?: {
+        pageIndex?: number;
+        pageSize?: number;
+    }): Promise<VerseRemixList>;
+    /**
+     * GET /v1/embed/verse/{verseUuid}/import?link=
+     * 按作品分享链接（app.nieta.art 长链或 t.nieta.art 短链，可夹在分享文案里）导入一份作品的变量；
+     * 不限作者和时间，但作品必须跑在该种子模板上。
+     * 失败抛 TopicApiError，带 code，message 可直接 toast 给用户：
+     * 未登录 401 'UNAUTHORIZED'；种子未登记 404 'NOT_FOUND'；链接无效 / 作品不可用 / 不是这个玩法等见后端 code。
+     */
+    importByLink(verseUuid: string, link: string): Promise<VerseRemixItem>;
+}
 interface SDKNav {
     /**
      * 跳进产品内页面（AllowedRoute v1 白名单）。
@@ -352,6 +399,8 @@ interface TopicSDK {
     topic: SDKTopic;
     activity: SDKActivity;
     rank: SDKRank;
+    /** 读种子 verse 的复刻作品（需该 verse 在后台登记） */
+    verse: SDKVerse;
     nav: SDKNav;
     ui: SDKUi;
     events: SDKEvents;
@@ -411,12 +460,15 @@ declare class PageCursor<T> {
 /**
  * HTTP API 错误
  * statusCode -1 = 网络错误/解析失败
+ * code：后端错误体里的业务码（如 `NOT_FOUND` / `UNAUTHORIZED`），没有时为 undefined；
+ * 带 code 的错误，message 是后端给的、可直接展示给用户的原因。
  */
 declare class TopicApiError extends Error {
     readonly statusCode: number;
     readonly endpoint: string;
+    readonly code?: string | undefined;
     readonly cause?: unknown;
-    constructor(statusCode: number, message: string, endpoint: string, cause?: unknown);
+    constructor(statusCode: number, message: string, endpoint: string, cause?: unknown, code?: string | undefined);
 }
 /**
  * frame-bridge 通信错误
@@ -479,4 +531,4 @@ declare function ossImageSrcSet(source: string | null | undefined, width: number
  */
 declare function createTopicSDK(options?: TopicSDKOptions): Promise<TopicSDK>;
 
-export { type AllowedRoute, BridgeClient, type BridgeClient$1 as BridgeClientType, BridgeError, type CampaignCard, Capability, type CharacterCard, type ClientContext, type CreatorCard, type HelloResult, type HighlightPage, type Leaderboard, type LoreEvent, type MyStoryKind, type OssImageOptions, type Page, PageCursor, type RankEntity, type RankEntry, type RankWindow, type RichText, type SDKActivity, type SDKAuth, type SDKEvents, type SDKNav, type SDKRank, type SDKTopic, type SDKUi, type StoryCard, TopicApiError, type TopicDetail, type TopicSDK, type TopicSDKOptions, type TopicTab, UnsupportedError, type ViewportInfo, createTopicSDK, ossImage, ossImageSrcSet };
+export { type AllowedRoute, BridgeClient, type BridgeClient$1 as BridgeClientType, BridgeError, type CampaignCard, Capability, type CharacterCard, type ClientContext, type CreatorCard, type HelloResult, type HighlightPage, type Leaderboard, type LoreEvent, type MyStoryKind, type OssImageOptions, type Page, PageCursor, type RankEntity, type RankEntry, type RankWindow, type RichText, type SDKActivity, type SDKAuth, type SDKEvents, type SDKNav, type SDKRank, type SDKTopic, type SDKUi, type SDKVerse, type StoryCard, TopicApiError, type TopicDetail, type TopicSDK, type TopicSDKOptions, type TopicTab, UnsupportedError, type VerseRemixItem, type VerseRemixList, type ViewportInfo, createTopicSDK, ossImage, ossImageSrcSet };
