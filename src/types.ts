@@ -406,7 +406,7 @@ export interface SDKVerse {
    * GET /v1/embed/verse/{verseUuid}/my-remixes
    * 当前用户最近 windowDays 天公开发布（审核通过）的、源于该种子 verse 的作品，新的在前。
    * - 未登录：返回空列表（total 0），不抛错。
-   * - 种子未在后台登记 / 不可用：抛 TopicApiError（statusCode 404，code 'NOT_FOUND'）。
+   * - 种子未开通 / 不可用：抛 TopicApiError（statusCode 404，code 'NOT_FOUND'）。
    * pageIndex 从 0 开始；pageSize 1–50，默认 20。
    */
   listMyRemixes(verseUuid: string, query?: { pageIndex?: number; pageSize?: number }): Promise<VerseRemixList>;
@@ -495,7 +495,7 @@ export interface TopicSDK {
   topic: SDKTopic;
   activity: SDKActivity;
   rank: SDKRank;
-  /** 读种子 verse 的复刻作品（需该 verse 在后台登记） */
+  /** 读种子 verse 的复刻作品（需该 verse 已由平台开通） */
   verse: SDKVerse;
   nav: SDKNav;
   ui: SDKUi;
