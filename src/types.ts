@@ -407,7 +407,7 @@ export interface SDKVerse {
    * 当前用户最近 windowDays 天公开发布（审核通过）的、源于该种子 verse 的作品，新的在前。
    * - 未登录：返回空列表（total 0），不抛错。
    * - 种子未在后台登记 / 不可用：抛 TopicApiError（statusCode 404，code 'NOT_FOUND'）。
-   * pageSize 1–50，默认 20。
+   * pageIndex 从 0 开始；pageSize 1–50，默认 20。
    */
   listMyRemixes(verseUuid: string, query?: { pageIndex?: number; pageSize?: number }): Promise<VerseRemixList>;
 

@@ -66,7 +66,7 @@ sdk.rank.get(entity, window, at): Promise<Leaderboard<StoryCard|CreatorCard|Char
   // ⚠ 'oc'/'elementum' 只支持 at='latest'，传时间戳会抛 TopicApiError(400)
 
 sdk.verse.listMyRemixes(verseUuid, { pageIndex?, pageSize? }?): Promise<VerseRemixList>
-  // 当前用户近 windowDays(7) 天公开发布、源于该种子 verse 的作品（捏同款的同款也算），新的在前；pageSize 1–50，默认 20
+  // 当前用户近 windowDays(7) 天公开发布、源于该种子 verse 的作品（捏同款的同款也算），新的在前；pageIndex 从 0 开始，pageSize 1–50，默认 20
   // 每项 { collectionUuid, title|null, coverUrl|null, updatedAt(ms), assigns }，assigns 只含种子登记的变量，值未校验、页面自己校验
   // 匿名 → 空列表不抛错；种子未在后台登记 → TopicApiError(404, code 'NOT_FOUND')
 sdk.verse.importByLink(verseUuid, link): Promise<VerseRemixItem>
