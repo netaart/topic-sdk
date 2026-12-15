@@ -233,7 +233,8 @@ export type AllowedRoute =
   | "/collection/interaction"
   | "/oc"
   | "/user"
-  | "/generate";
+  | "/generate"
+  | "/verse";
 
 // ————— viewport —————
 
@@ -428,7 +429,7 @@ export interface SDKNav {
    * 参数契约按路由性质分两类（SDK 运行期兜底 + 此处类型收窄，缺参构建期/运行期都会被拦）：
    * - **自指路由** `/topic` `/tag` `/activity`：参数=「当前这个」，可省略，SDK 自动从当前页
    *   `?hashtag=` / `?activity_uuid=` 填入（创作者可显式覆盖）。`/ranking` `/generate` 无需参数。
-   * - **per-item 路由** `/oc` `/user` `/collection/interaction`：参数指向「具体某个」实体，
+   * - **per-item 路由** `/oc` `/user` `/collection/interaction` `/verse`：参数指向「具体某个」实体，
    *   **必须传 `uuid`**（来自被点卡片的数据，SDK 无从代填）。
    *
    * guest 上下文（仅本地 dev 无宿主时）本地 dev 无宿主仅 console 提示，不跳转；生产入口恒为宿主内嵌，唤起 App 由宿主承载。
@@ -438,7 +439,7 @@ export interface SDKNav {
     query?: Record<string, string | number>,
   ): Promise<void>;
   internal(
-    route: "/oc" | "/user" | "/collection/interaction",
+    route: "/oc" | "/user" | "/collection/interaction" | "/verse",
     query: { uuid: string | number } & Record<string, string | number>,
   ): Promise<void>;
 

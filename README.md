@@ -60,7 +60,7 @@ const page = await sdk.topic.listStories(hashtag, { pageIndex: 0, pageSize: 20, 
 - **只读 + 导航漏斗**:数据接口(`sdk.topic` / `sdk.activity` / `sdk.rank`)全只读;一切"写意图"统一走 **`sdk.nav.internal(route, query?)`** 跳产品内页——原生 App 内站内跳、手机浏览器里**自动唤起 App**、桌面站内跳。**没有 `guest.openApp`,没有写方法。** 跳别的话题活动空间也走它:`sdk.nav.internal('/tag', { hashtag })` 显式传参即覆盖当前话题。另有 `sdk.nav.applyHost()` 承载"申请创建话题活动空间"跳转(飞书表单,宿主本地拼 prefill,页面不经手用户数据)。
 - **nav.internal 参数兜底**(传错/漏传不会再静默白屏):
   - **自指路由** `/topic` `/tag` `/activity`:参数可省,SDK 从当前页 `?hashtag=`/`?activity_uuid=` 自动填(可覆盖)。
-  - **per-item 路由** `/oc` `/user` `/collection/interaction`:必须传 `uuid`(来自被点卡片),漏传**构建期类型 + 运行期都会报错打回**。
+  - **per-item 路由** `/oc` `/user` `/collection/interaction` `/verse`:必须传 `uuid`(来自被点卡片),漏传**构建期类型 + 运行期都会报错打回**。
 - **可空字段**:`detail.startTime/endTime/title`、`StoryCard.aspect`、`*.author.uuid`、`Leaderboard.startTime/endTime` 等均可能为 `null`,渲染前判空(详见 cheatsheet)。
 - **图片按尺寸取**:`coverUrl`/`avatarUrl` 都是 OSS 直出图,渲染前用 `ossImage(url, { width })` 包一层(按卡片渲染宽度 + 设备像素比拼 OSS resize/format 参数),别把原图尺寸直出——详见 cheatsheet「图片」一节。
 

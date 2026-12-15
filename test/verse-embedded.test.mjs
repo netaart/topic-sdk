@@ -3,11 +3,13 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 
 const listeners = new Set();
+const navs = [];
 const host = {
   postMessage(req) {
     const reply = (body) => setTimeout(() => listeners.forEach((fn) => fn({ source: host, data: { v: 2, id: req.id, ...body } })), 0);
     if (req.method === "hello") reply({ ok: true, result: { client: "ios", appVersion: "9.9.9", features: [] } });
     else if (req.method === "getEmbedToken") reply({ ok: true, result: { embedToken: "embed-token-for-test", expiresAt: Date.now() + 864e5 } });
+    else if (req.method === "nav.internal") { navs.push(req.params); reply({ ok: true, result: null }); }
     else reply({ ok: false, error: { code: "unsupported", message: req.method } });
   },
 };
@@ -54,4 +56,10 @@ test("链接无效：抛 TopicApiError，带后端业务码和可展示 message"
     return true;
   });
   assert.equal(calls.at(-1).init.headers["x-embed-token"], "embed-token-for-test");
+});
+
+test("去种子 verse 捏同款：nav.internal('/verse') 把 uuid 交给宿主；漏传 uuid 直接报错", async () => {
+  await sdk.nav.internal("/verse", { uuid: "seed-uuid" });
+  assert.deepEqual(navs.at(-1), { route: "/verse", query: { uuid: "seed-uuid" } });
+  await assert.rejects(sdk.nav.internal("/verse", {}), /缺少必需参数 'uuid'/);
 });
