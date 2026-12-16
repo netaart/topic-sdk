@@ -1,6 +1,6 @@
 import { SDKAuthImpl } from "./auth.js";
 import { BridgeClient } from "./bridge.js";
-import { SDKActivityImpl, SDKRankImpl, SDKTopicImpl } from "./data.js";
+import { SDKActivityImpl, SDKRankImpl, SDKTopicImpl, SDKVerseImpl } from "./data.js";
 import { buildCapabilities, detectEnv } from "./env.js";
 import { SDKEventsImpl } from "./events.js";
 import { SDKNavImpl } from "./nav.js";
@@ -38,6 +38,7 @@ export type {
   SDKRank,
   SDKTopic,
   SDKUi,
+  SDKVerse,
   // 作品
   StoryCard,
   TopicDetail,
@@ -45,6 +46,8 @@ export type {
   TopicSDKOptions,
   // 话题
   TopicTab,
+  VerseRemixItem,
+  VerseRemixList,
   ViewportInfo,
 } from "./types.js";
 
@@ -192,6 +195,7 @@ export async function createTopicSDK(options: TopicSDKOptions = {}): Promise<Top
   const topicImpl = new SDKTopicImpl(apiBaseUrl, auth as SDKAuth);
   const activityImpl = new SDKActivityImpl(apiBaseUrl, auth as SDKAuth);
   const rankImpl = new SDKRankImpl(apiBaseUrl, auth as SDKAuth);
+  const verseImpl = new SDKVerseImpl(apiBaseUrl, auth as SDKAuth);
   const navImpl = new SDKNavImpl(activeBridge, env.context);
   const uiImpl = new SDKUiImpl(activeBridge, env.context);
 
@@ -212,6 +216,7 @@ export async function createTopicSDK(options: TopicSDKOptions = {}): Promise<Top
     topic: topicImpl,
     activity: activityImpl,
     rank: rankImpl,
+    verse: verseImpl,
     nav: navImpl,
     ui: uiImpl,
     events: eventsImpl,

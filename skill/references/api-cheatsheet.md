@@ -64,6 +64,15 @@ sdk.rank.get(entity, window, at): Promise<Leaderboard<StoryCard|CreatorCard|Char
   // window: 'daily' | 'weekly' | 'monthly'
   // at: number(UTC ms) | 'latest'
   // ⚠ 'oc'/'elementum' 只支持 at='latest'，传时间戳会抛 TopicApiError(400)
+
+sdk.verse.listMyRemixes(verseUuid, { pageIndex?, pageSize? }?): Promise<VerseRemixList>
+  // 当前用户近 windowDays(7) 天公开发布、源于该种子 verse 的作品（捏同款的同款也算），新的在前；pageIndex 从 0 开始，pageSize 1–50，默认 20
+  // 每项 { collectionUuid, title|null, coverUrl|null, updatedAt(ms), assigns }，assigns 只含种子登记的变量，值未校验、页面自己校验
+  // 匿名 → 空列表不抛错；种子未开通 → TopicApiError(404, code 'NOT_FOUND')
+sdk.verse.importByLink(verseUuid, link): Promise<VerseRemixItem>
+  // 按分享链接（app.nieta.art 长链 / t.nieta.art 短链，可夹在分享文案里）导入一份作品的变量，不限作者和时间
+  // 失败抛 TopicApiError，e.code 为业务码、e.message 可直接 toast；匿名 → 401 'UNAUTHORIZED'
+  // 种子 verse 要先由平台开通才可用
 ```
 
 ## 关键契约（**可空字段，必须判空**）

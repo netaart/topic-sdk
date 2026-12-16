@@ -17,7 +17,10 @@ import type {
   SDKTopic,
   StoryCard,
   TopicDetail,
+  SDKVerse,
   TopicTab,
+  VerseRemixItem,
+  VerseRemixList,
   WeeklyHottest,
 } from "./types.js";
 
@@ -63,13 +66,15 @@ async function apiFetch<T>(
 
   if (!response.ok) {
     let message = `HTTP ${response.status}`;
+    let code: string | undefined;
     try {
-      const body = (await response.json()) as { message?: string };
+      const body = (await response.json()) as { message?: string; code?: string };
       if (body.message) message = body.message;
+      if (typeof body.code === "string") code = body.code;
     } catch {
       // ignore JSON parse errors
     }
-    throw new TopicApiError(response.status, message, path);
+    throw new TopicApiError(response.status, message, path, undefined, code);
   }
 
   try {
@@ -254,6 +259,39 @@ export class SDKRankImpl implements SDKRank {
       this._baseUrl,
       `/v1/embed/rank/${encodeURIComponent(entity)}/${encodeURIComponent(window)}/${encodeURIComponent(atStr)}`,
       this._auth,
+    );
+  }
+}
+
+// ————— SDKVerseImpl —————
+
+export class SDKVerseImpl implements SDKVerse {
+  public constructor(
+    private readonly _baseUrl: string,
+    private readonly _auth: SDKAuth,
+  ) {}
+
+  public async listMyRemixes(
+    verseUuid: string,
+    query: { pageIndex?: number; pageSize?: number } = {},
+  ): Promise<VerseRemixList> {
+    return apiFetch<VerseRemixList>(
+      this._baseUrl,
+      `/v1/embed/verse/${encodeURIComponent(verseUuid)}/my-remixes`,
+      this._auth,
+      {
+        pageIndex: query.pageIndex,
+        pageSize: query.pageSize,
+      },
+    );
+  }
+
+  public async importByLink(verseUuid: string, link: string): Promise<VerseRemixItem> {
+    return apiFetch<VerseRemixItem>(
+      this._baseUrl,
+      `/v1/embed/verse/${encodeURIComponent(verseUuid)}/import`,
+      this._auth,
+      { link },
     );
   }
 }
