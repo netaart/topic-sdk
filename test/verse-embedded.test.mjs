@@ -59,10 +59,8 @@ test("链接无效：抛 TopicApiError，带后端业务码和可展示 message"
   assert.equal(calls.at(-1).init.headers["x-embed-token"], "embed-token-for-test");
 });
 
-test("去种子 verse 捏同款：nav.internal('/verse') 把 uuid 交给宿主；漏传 uuid 直接报错", async () => {
-  await sdk.nav.internal("/verse", { uuid: "seed-uuid" });
-  assert.deepEqual(navs.at(-1), { route: "/verse", query: { uuid: "seed-uuid" } });
-  await assert.rejects(sdk.nav.internal("/verse", {}), /缺少必需参数 'uuid'/);
-  // 宿主拒绝（旧版 App 没放行 /verse）：BridgeError 的 cause 带宿主给的原因
-  await assert.rejects(sdk.nav.internal("/verse", { uuid: "old-host" }), (e) => e.name === "BridgeError" && e.code === "rejected" && e.cause?.code === "route-not-allowed");
+test("宿主拒绝跳转：BridgeError 的 cause 带宿主给的原因", async () => {
+  await sdk.nav.internal("/collection/interaction", { uuid: "sample-uuid" });
+  assert.deepEqual(navs.at(-1), { route: "/collection/interaction", query: { uuid: "sample-uuid" } });
+  await assert.rejects(sdk.nav.internal("/collection/interaction", { uuid: "old-host" }), (e) => e.name === "BridgeError" && e.code === "rejected" && e.cause?.code === "route-not-allowed");
 });

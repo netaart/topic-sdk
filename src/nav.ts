@@ -17,7 +17,6 @@ const REQUIRED_PARAMS: Partial<Record<AllowedRoute, readonly string[]>> = {
   "/oc": ["uuid"],
   "/user": ["uuid"],
   "/collection/interaction": ["uuid"],
-  "/verse": ["uuid"],
 };
 
 const isBlank = (v: unknown): boolean => v === undefined || v === null || v === "";

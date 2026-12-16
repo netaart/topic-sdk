@@ -187,7 +187,6 @@ ossImageSrcSet(story.coverUrl, 340)                 // "<url>?...w_340 1x, <url>
 | `/collection/interaction` | 作品详情（含查看/写交互入口） | `uuid` | **per-item**：必传，来自被点卡片（如 `{ uuid: story.storyId }`） |
 | `/oc` | 角色/OC | `uuid` | **per-item**：必传（如 `{ uuid: character.uuid }`） |
 | `/user` | 用户主页（青少年模式受限） | `uuid` | **per-item**：必传（如 `{ uuid: creator.uuid }`） |
-| `/verse` | 种子 verse 的捏同款页（需登录） | `uuid` | **per-item**：必传，种子 verse 的 uuid（如 `{ uuid: SEED_VERSE_UUID }`） |
 
 > **自指 vs per-item**：参数=「当前这个话题/活动」→ 自指，可省（SDK 自动填）；参数=「具体某个角色/用户/作品」→ per-item，必传（SDK 无从代填，漏传直接抛错）。
 >

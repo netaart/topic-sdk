@@ -648,8 +648,7 @@ var SELF_PARAM_FROM_URL = {
 var REQUIRED_PARAMS = {
   "/oc": ["uuid"],
   "/user": ["uuid"],
-  "/collection/interaction": ["uuid"],
-  "/verse": ["uuid"]
+  "/collection/interaction": ["uuid"]
 };
 var isBlank = (v) => v === void 0 || v === null || v === "";
 var SDKNavImpl = class {
