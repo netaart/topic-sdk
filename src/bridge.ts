@@ -179,7 +179,8 @@ export class BridgeClient {
       if (msg.ok) {
         pending.resolve(msg.result);
       } else {
-        pending.reject(new BridgeError("rejected", pending.method, msg.id));
+        // 宿主给的 {code, message}（如 route-not-allowed / auth-required）放进 cause，页面可按原因提示
+        pending.reject(new BridgeError("rejected", pending.method, msg.id, msg.error));
       }
     }
   };

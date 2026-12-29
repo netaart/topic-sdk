@@ -3,6 +3,8 @@ import type { Capability, ClientContext } from "./types.js";
 /**
  * HTTP API 错误
  * statusCode -1 = 网络错误/解析失败
+ * code：后端错误体里的业务码（如 `NOT_FOUND` / `UNAUTHORIZED`），没有时为 undefined；
+ * 带 code 的错误，message 是后端给的、可直接展示给用户的原因。
  */
 export class TopicApiError extends Error {
   public readonly cause?: unknown;
@@ -12,6 +14,7 @@ export class TopicApiError extends Error {
     message: string,
     public readonly endpoint: string,
     cause?: unknown,
+    public readonly code?: string,
   ) {
     super(message);
     this.name = "TopicApiError";
